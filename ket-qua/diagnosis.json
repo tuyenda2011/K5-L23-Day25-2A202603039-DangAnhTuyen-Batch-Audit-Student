@@ -12,9 +12,11 @@
       },
       "evidence": "P2 dịch 220 box, điểm trong cùng 219 box tăng 30406 lên 45760. P3 ghi 2 box pp_id 91,49 vẫn lệch sau sửa. Snapshot bổ sung 64/220 cuboid chưa được xác nhận đầy đủ. Bản fixed là phiên bản rút mẫu, chưa được chấp nhận cuối. QC 13 mẫu chưa review.",
       "verdict": "Hold",
-      "root_cause": null,
+      "root_cause": "quy trình",
       "opened": 2,
-      "final_file": "lo1_fixed.json"
+      "final_file": "lo1_fixed.json",
+      "root_cause_status": "tạm thời, chưa xác nhận độc lập",
+      "root_cause_evidence": "Giả thuyết lệch chuyển hệ hoặc xuất nhãn XY: phép dịch chung làm điểm trong 219 hộp tăng 30406 lên 45760. Hai hộp vẫn lệch sau sửa và bản xuất bổ sung thiếu hộp cho thấy cần đối chiếu quy trình sửa/xuất. Chưa tách được ảnh hưởng của model hoặc căn chỉnh cảm biến."
     },
     "lo2": {
       "flag": false,
@@ -23,9 +25,11 @@
       "fix": {},
       "evidence": "Giữ pre-label gốc. P1 báo không thấy lỗi hệ thống. P3 báo s01f05:p4 lệch góc (chưa đo), s02f22:p9 đáy không chạm đất (chưa đo độ lệch); đã bổ sung 2 lượt opened từ báo cáo vào audit_log.csv. Đây là audit vòng 3, không phải QC T6. QC 8 mẫu chưa chấm. Chưa kết luận đạt chất lượng.",
       "verdict": "Hold",
-      "root_cause": null,
+      "root_cause": "model",
       "opened": 2,
-      "final_file": ""
+      "final_file": "",
+      "root_cause_status": "tạm thời, chưa xác nhận độc lập",
+      "root_cause_evidence": "Giả thuyết sai số cục bộ của nhãn dự đoán: P3 báo một hộp lệch góc và một hộp đáy không chạm đất trên bản gốc. Chưa đo mức lệch, chưa xác nhận lỗi cả lô; lựa chọn này không khẳng định model là nguyên nhân đã được chứng minh."
     },
     "lo3": {
       "flag": false,
@@ -34,9 +38,11 @@
       "fix": {},
       "evidence": "Giữ bản gốc. P3 ghi 3 lượt mở Cyclist pp_id 787,957,418 đều đúng yaw; chỉ kiểm yaw, không chứng minh mọi mã lỗi đều đạt. Tín hiệu L-YAW 7/17 cặp chưa xác nhận lỗi hệ thống. QC 8 mẫu chưa review.",
       "verdict": "Hold",
-      "root_cause": null,
+      "root_cause": "quy trình",
       "opened": 3,
-      "final_file": ""
+      "final_file": "",
+      "root_cause_status": "tạm thời, chưa xác nhận độc lập",
+      "root_cause_evidence": "Nguyên nhân giữ Hold nằm ở quy trình sàng lọc và xác minh: so yaw Cyclist với Car gần nhất có thể ghép hai hướng lưu thông khác nhau; 3 mẫu P3 xem đều đúng yaw. QC T6 chưa hoàn tất. Không dùng lựa chọn này để khẳng định một lỗi vật lý của lô."
     },
     "lo4": {
       "flag": true,
@@ -45,9 +51,11 @@
       "fix": {},
       "evidence": "Nghi vấn: 0/135 Car trong Bảng 4.3; scale thử 1.16 đưa 71/135 vào dải nhưng chưa được chọn. Ba ứng viên audit đều opened=N. Dùng bản gốc cho hàng chờ hiện tại. QC 10 mẫu chưa review; chưa xác nhận lỗi cả lô.",
       "verdict": "Hold",
-      "root_cause": null,
+      "root_cause": "model",
       "opened": 0,
-      "final_file": ""
+      "final_file": "",
+      "root_cause_status": "tạm thời, chưa xác nhận độc lập",
+      "root_cause_evidence": "Giả thuyết kích thước nhãn dự đoán bị nhỏ: 0/135 Car trong Bảng 4.3, trung vị 3.540/1.486/1.274 m; scale thử 1.16 cải thiện thành 71/135. Chưa xác minh trực quan đủ mẫu để phân biệt sai số model với quy trình đổi kích thước."
     },
     "lo5": {
       "flag": false,
@@ -56,9 +64,11 @@
       "fix": {},
       "evidence": "Giữ pre-label gốc; cờ E2/E3/E6 cần reviewer xác minh, chưa có lỗi hệ thống được xác nhận. Không có lượt mở trong audit_log.csv. QC 10 mẫu chưa review.",
       "verdict": "Hold",
-      "root_cause": null,
+      "root_cause": "quy trình",
       "opened": 0,
-      "final_file": ""
+      "final_file": "",
+      "root_cause_status": "tạm thời, chưa xác nhận độc lập",
+      "root_cause_evidence": "Nguyên nhân giữ Hold là thiếu bước xác minh: chưa có lượt mở trong audit log, 10 mẫu QC chưa chấm. Các cờ E2/E3/E6 chưa được xác nhận. Đây là nguyên nhân chưa đủ điều kiện phát hành, không phải kết luận nguồn gốc một lỗi hình học đã chứng minh."
     },
     "lo6": {
       "flag": true,
@@ -69,9 +79,11 @@
       },
       "evidence": "P2 hạ 192 box 0.45 m: base-ground Car +0.518 xuống +0.068 m; Cyclist +0.555 xuống +0.105 m; E2 135 xuống 73. Fix log rechecked=N. API 192/192 trước đây chỉ so phiên bản pre-label, không xác nhận hình học bản sửa. QC 11 mẫu chưa review.",
       "verdict": "Hold",
-      "root_cause": null,
+      "root_cause": "quy trình",
       "opened": 0,
-      "final_file": "lo6_fixed.json"
+      "final_file": "lo6_fixed.json",
+      "root_cause_status": "tạm thời, chưa xác nhận độc lập",
+      "root_cause_evidence": "Giả thuyết offset Z trong bước xuất hoặc biến đổi nhãn: hạ chung 0.45 m đưa residual Car +0.518 xuống +0.068 m, Cyclist +0.555 xuống +0.105 m. Chưa kiểm tra lại trực quan sau sửa nên chưa loại trừ sai số model hoặc căn chỉnh cảm biến."
     }
   }
 }

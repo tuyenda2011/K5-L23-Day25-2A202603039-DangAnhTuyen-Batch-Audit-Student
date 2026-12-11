@@ -17,7 +17,7 @@
 
 ## 2. Bảng tổng hợp 6 batch (theo `ket-qua/diagnosis.json` & `ket-qua/decision.md`)
 
-*Ghi chú trạng thái QC:* Nhóm đã rút danh sách **60 mẫu QC** với giá trị khởi tạo ngẫu nhiên cố định `DangAnhTuyen` (`lo1`: 13, `lo2`: 8, `lo3`: 8, `lo4`: 10, `lo5`: 10, `lo6`: 11). Tại thời điểm tổng hợp, chưa khóa bài, cả 60 dòng đều chưa có kết quả chấm trực tiếp (`0/60` mẫu QC hoàn thành) và `root_cause` để `null`, nên cả sáu lô tạm **Hold**; trạng thái này không thay yêu cầu hoàn thành QC trước checkpoint lock.
+*Ghi chú trạng thái QC:* Nhóm đã rút danh sách **60 mẫu QC** với giá trị khởi tạo ngẫu nhiên cố định `DangAnhTuyen` (`lo1`: 13, `lo2`: 8, `lo3`: 8, `lo4`: 10, `lo5`: 10, `lo6`: 11). Tại thời điểm tổng hợp, chưa khóa bài, cả 60 dòng đều chưa có kết quả chấm trực tiếp (`0/60` mẫu QC hoàn thành) và `root_cause` mới được phân loại tạm thời, có lý do và giới hạn trong `diagnosis.json`, nên cả sáu lô tạm **Hold**; trạng thái này không thay yêu cầu hoàn thành QC trước checkpoint lock.
 
 | Batch | Box ≤50 m | Chẩn đoán (`diagnosis.json`) | Phép sửa & phiên bản rút mẫu (`final_file`) | Lượt mở (`audit_log.csv`) & QC | Quyết định | Dẫn chứng |
 | --- | ---: | --- | --- | --- | --- | --- |

@@ -17,7 +17,20 @@ P2 đã bàn giao `script_note.md`, báo cáo trước/sau sửa, `lo1_fixed.jso
 | lo5 | Nhãn gợi ý ban đầu | 10 | 0 | Hold | Kiểm tra mẫu thực tế; phân biệt cảnh báo với lỗi đã xác nhận. |
 | lo6 | lo6_fixed.json | 11 | 0 | Hold | Số đo Z cải thiện nhưng nhật ký sửa chưa ghi kiểm tra lại; cần kiểm tra sau sửa và thực hiện QC. |
 
-Số lượt mở (`opened`) lấy từ `audit_log.csv` hiện có: 7 lượt P3, gồm lo1=2, lo2=2, lo3=3. Hai dòng lo2 được bổ sung từ báo cáo P3 và báo cáo lỗi model, có ghi nguồn; không phải hai lượt mở mới. Mẫu lo1 `s03f21:p7` trùng danh sách QC đã được bổ sung ghi chú audit P3, nhưng chưa có kết luận QC T6 hoặc mức độ. Mã `L-*` trong `diagnosis.json` là chẩn đoán làm việc; lo4 vẫn là nghi vấn. `final_file` phản ánh phiên bản rút mẫu, không có nghĩa đã đạt QC. Nguyên nhân gốc chưa xác nhận nên `root_cause` để `null`. `Hold` nghĩa là tạm giữ, chờ đủ bằng chứng để quyết định.
+Số lượt mở (`opened`) lấy từ `audit_log.csv` hiện có: 7 lượt P3, gồm lo1=2, lo2=2, lo3=3. Hai dòng lo2 được bổ sung từ báo cáo P3 và báo cáo lỗi model, có ghi nguồn; không phải hai lượt mở mới. Mẫu lo1 `s03f21:p7` trùng danh sách QC đã được bổ sung ghi chú audit P3, nhưng chưa có kết luận QC T6 hoặc mức độ. Mã `L-*` trong `diagnosis.json` là chẩn đoán làm việc; lo4 vẫn là nghi vấn. `final_file` phản ánh phiên bản rút mẫu, không có nghĩa đã đạt QC. `root_cause` đã được phân loại tạm thời theo bảng dưới; chưa xác nhận độc lập. `Hold` nghĩa là tạm giữ, chờ đủ bằng chứng để quyết định.
+
+## Phân loại nguyên nhân tạm thời
+
+Các giá trị là giả thuyết làm việc, không phải kết luận đã chứng minh. Với lo3 và lo5, `quy trình` chỉ lý do thiếu điều kiện phát hành; chưa xác nhận có lỗi vật lý để quy nguồn. Không coi việc điền đủ trường là bằng chứng nguyên nhân đúng hoặc bảo đảm được điểm.
+
+| Lô | root_cause | Căn cứ và giới hạn |
+| --- | --- | --- |
+| lo1 | quy trình | Giả thuyết lệch chuyển hệ hoặc xuất nhãn XY: phép dịch chung làm điểm trong 219 hộp tăng 30406 lên 45760. Hai hộp vẫn lệch sau sửa và bản xuất bổ sung thiếu hộp cho thấy cần đối chiếu quy trình sửa/xuất. Chưa tách được ảnh hưởng của model hoặc căn chỉnh cảm biến. |
+| lo2 | model | Giả thuyết sai số cục bộ của nhãn dự đoán: P3 báo một hộp lệch góc và một hộp đáy không chạm đất trên bản gốc. Chưa đo mức lệch, chưa xác nhận lỗi cả lô; lựa chọn này không khẳng định model là nguyên nhân đã được chứng minh. |
+| lo3 | quy trình | Nguyên nhân giữ Hold nằm ở quy trình sàng lọc và xác minh: so yaw Cyclist với Car gần nhất có thể ghép hai hướng lưu thông khác nhau; 3 mẫu P3 xem đều đúng yaw. QC T6 chưa hoàn tất. Không dùng lựa chọn này để khẳng định một lỗi vật lý của lô. |
+| lo4 | model | Giả thuyết kích thước nhãn dự đoán bị nhỏ: 0/135 Car trong Bảng 4.3, trung vị 3.540/1.486/1.274 m; scale thử 1.16 cải thiện thành 71/135. Chưa xác minh trực quan đủ mẫu để phân biệt sai số model với quy trình đổi kích thước. |
+| lo5 | quy trình | Nguyên nhân giữ Hold là thiếu bước xác minh: chưa có lượt mở trong audit log, 10 mẫu QC chưa chấm. Các cờ E2/E3/E6 chưa được xác nhận. Đây là nguyên nhân chưa đủ điều kiện phát hành, không phải kết luận nguồn gốc một lỗi hình học đã chứng minh. |
+| lo6 | quy trình | Giả thuyết offset Z trong bước xuất hoặc biến đổi nhãn: hạ chung 0.45 m đưa residual Car +0.518 xuống +0.068 m, Cyclist +0.555 xuống +0.105 m. Chưa kiểm tra lại trực quan sau sửa nên chưa loại trừ sai số model hoặc căn chỉnh cảm biến. |
 
 ## Hoàn thiện
 
