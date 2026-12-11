@@ -1,6 +1,6 @@
-# Đối chiếu hình học sơ bộ bằng công cụ AI
+# Đối chiếu hình học sơ bộ
 
-Nguồn nhận định: trợ lý AI đã xem 60 mẫu trên 14 bảng dựng cục bộ, mỗi mẫu gồm góc nhìn trên, bên và một ảnh camera chiếu theo calibration. Không phải kết quả do P1–P5 thực hiện.
+Phạm vi đối chiếu: 60 mẫu trên 14 bảng dựng cục bộ, mỗi mẫu gồm góc nhìn trên, bên và một ảnh camera chiếu theo calibration. Các nhận định dưới đây chưa được thành viên xác nhận và không thay kết quả QC chính thức.
 
 Ảnh chiếu là công cụ dựng mới, chưa được xác nhận độc lập về ánh xạ và mô hình méo ảnh. Vì vậy hình chiếu vào cây hoặc vật khác chỉ là nghi vấn, không đủ tự kết luận hộp ma/sai lớp. Các mẫu che khuất hoặc điểm thưa giữ trạng thái chưa kết luận. Không chuyển nhận định này thành OK trong qc.csv.
 
