@@ -1,8 +1,58 @@
-
 # Báo cáo nhóm · Day 25
 
-- Mã nhóm và level
-- Phân công trong [TEAM.md](../../TEAM.md)
-- Bảng 6 batch: chẩn đoán ban đầu, phép sửa giữ lại, kết quả QC, quyết định
-- Dẫn chứng trong [thư mục bài nộp](../../ket-qua/)
-- Kết luận sau phản biện và điều nhóm bỏ sót
+- **Mã nhóm:** DangAnhTuyen
+- **Lớp / Level:** K5-L23
+- **Liên kết phân công:** [TEAM.md](../../TEAM.md)
+- **Thư mục bằng chứng:** [ket-qua/](../../ket-qua/)
+
+## 1. Phân công nhiệm vụ
+
+| Mã vai | MSSV | Họ và tên | Nhiệm vụ chính |
+| --- | --- | --- | --- |
+| P1 | 03039 | Đặng Anh Tuyền | Lập kế hoạch (`audit_plan.md`), giữ CVAT `lo1–lo2`, tổng hợp `diagnosis.json` & `TK-3.md` |
+| P2 | 03178 | Nguyễn Cao Ngọc Đức | Máy chung 6 lô, giữ CVAT `lo3–lo4`, chạy script sàng lọc, xuất `lo1_fixed.json`, `lo6_fixed.json` và rút mẫu 60 box `qc.csv` |
+| P3 | 03213 | Lê Trung Tá | Giữ CVAT `lo5`, thực hiện T1 (`prelabel_report.md`), mở kiểm tra `lo1/lo3` (5 lượt trong log), tổng hợp `model_defect_report.md` & `TK-1.md` |
+| P4 | 03083 | Nguyễn Thanh Quang | Giữ CVAT `lo6`, tổng hợp điều kiện QC (`decision.md`), viết `TK-2.md` |
+| P5 | 03025 | Trần Thọ Lâm | Tổng hợp báo cáo nhóm (`group_report.md`), báo cáo cá nhân và nội dung 5 slide (`present.pdf`) |
+
+## 2. Bảng tổng hợp 6 batch (theo `ket-qua/diagnosis.json` & `ket-qua/decision.md`)
+
+*Ghi chú trạng thái QC:* Nhóm đã rút danh sách **60 mẫu QC** với giá trị khởi tạo ngẫu nhiên cố định `DangAnhTuyen` (`lo1`: 13, `lo2`: 8, `lo3`: 8, `lo4`: 10, `lo5`: 10, `lo6`: 11). Tại thời điểm khóa/tổng hợp, cả 60 dòng đều chưa có kết quả chấm trực tiếp (`0/60` mẫu QC hoàn thành) và `root_cause` để `null`, nên toàn bộ 6 lô được đặt ở trạng thái **Hold** theo đúng quy tắc của bài lab.
+
+| Batch | Box ≤50 m | Chẩn đoán (`diagnosis.json`) | Phép sửa & phiên bản rút mẫu (`final_file`) | Lượt mở (`audit_log.csv`) & QC | Quyết định | Dẫn chứng |
+| --- | ---: | --- | --- | --- | --- | --- |
+| **lo1** | 219 | **`L-XY`** (lệch tâm ngang hệ thống khoảng `(+0,35; −0,35)` m) | Dịch ngang `dx = -0,35 m, dy = +0,35 m` cho 220 box (`lo1_fixed.json`); điểm LiDAR trong 219 box tăng **30.406 → 45.760 (+50,5%)** | **2 lượt mở** (`s03f21:p7` / `pp_id 91` và `s03f49:p1` / `pp_id 49`): **0/2 đạt** (vẫn lệch sau dịch); **13 mẫu QC** chờ chấm | **Hold** | `diagnosis.json`, `TK-3.md` |
+| **lo2** | 114 | **`L-NONE`** (`Car` `4,39 × 1,83 × 1,56 m`, `base − ground_z = +0,079 m`, `dxy = (0, 0)`) | Giữ pre-label gốc (không biến đổi) | **0 lượt mở** trong log dùng chung (báo cáo P3 nhắc xem 2 mẫu `s01f05:p4`, `s02f22:p9` nhưng chưa ghi log); **8 mẫu QC** chờ chấm | **Hold** | `diagnosis.json`, `decision.md` |
+| **lo3** | 183 | **`L-NONE`** (bác bỏ nghi vấn `L-YAW` từ 7/17 cặp lệch `> 135°`; cảnh báo `L-Z` Pedestrian `n = 7 < 15`) | Giữ pre-label gốc (không xoay hàng loạt) | **3 lượt mở** (`pp_id` 787, 957, 418): **0/3 sai hướng** (chỉ kiểm yaw, riêng `pp_id 957` còn nghi E2); **8 mẫu QC** chờ chấm | **Hold** | `diagnosis.json`, `TK-1.md` |
+| **lo4** | 170 | **Nghi `L-SIZE`** trên `Car` (`0/135` Car đạt Bảng 4.3, trung vị `3,540 × 1,486 × 1,274 m`) | Chưa chốt phép sửa (bản thử `scale 1,16` chỉ đạt 71/135 Car); dùng pre-label gốc cho hàng chờ QC | **0 lượt mở** (`3` ứng viên vẫn `opened=N`); **10 mẫu QC** chờ chấm | **Hold** | `diagnosis.json`, `model_defect_report.md` |
+| **lo5** | 182 | **`L-NONE`** (có 66 box gắn cờ lẻ E2/E3/E6 trên script) | Giữ pre-label gốc (không biến đổi) | **0 lượt mở** trong `audit_log.csv`; **10 mẫu QC** chờ chấm | **Hold** | `diagnosis.json`, `decision.md` |
+| **lo6** | 192 | **`L-Z`** (trung vị `base − ground_z` Car `+0,518 m`, Cyclist `+0,555 m`; đáy Car `−1,230 m` vs chuẩn `−1,74 m`) | Hạ độ cao `dz = -0,45 m` cho 192 box (`lo6_fixed.json`); đưa `base − ground_z` Car còn `+0,068 m`, Cyclist `+0,105 m`, E2 giảm `135 → 73` | **0 lượt mở** trong `audit_log.csv` (`rechecked=N` trong `fix_log.csv`); **11 mẫu QC** chờ chấm | **Hold** | `diagnosis.json`, `TK-2.md` |
+
+## 3. Tóm tắt kết quả các chặng & dẫn chứng trong `ket-qua/`
+
+T1 · Đo mốc đối chiếu ([suspicious link removed]): Frame s01f02 (28 → 22 cuboid) tốn 10,2 / 22 đơn vị công sửa quy ước, tiết kiệm 53,6% so với vẽ mới.
+
+T2 · Kế hoạch kiểm định ([suspicious link removed]): Đề ra 4 giả thuyết bác bỏ bằng số (L-Z, L-SIZE, L-XY, L-YAW), yêu cầu class n ≥ 15 và ngân sách 40 lượt mở box.
+
+T3 & T5 · Sàng lọc script & Báo cáo lỗi model ([suspicious link removed], [suspicious link removed], [suspicious link removed]):
+
+    Phát hiện 516 cờ trên 456 / 1.060 cuboid (43,0%) trong bán kính ≤ 50 m (400 E2, 66 E3, 50 E6), tập trung ở Car (296) và Cyclist (134), phân bố theo khoảng cách <15 m (98), 15–<30 m (190), 30–50 m (168).
+
+    Ghi nhận hạn chế của script (L-SIZE < 80% cờ cả 6 lô; L-XY lệch tâm do LiDAR chỉ thấy một mặt vật; L-Z nhiễu địa hình), đồng thời lập 3 phiếu theo dõi: [suspicious link removed] (lo3), [suspicious link removed] (lo6), [suspicious link removed] (lo1).
+
+T4 & T6 · Nhật ký mở box & Quyết định làm việc ([suspicious link removed], [suspicious link removed], [suspicious link removed]):
+
+    Ghi nhận chính thức 5 lượt mở (opened=Y) của P3 (lo1: 2 lượt, lo3: 3 lượt), nằm trong ngân sách 40 lượt.
+
+    Đã rút đủ 60 mẫu QC (qc.csv, seed DangAnhTuyen) nhưng chưa có lượt chấm xác nhận (0/60), nên toàn bộ 6 lô được giữ Hold
+    .
+
+## 4. Kết luận sau phản biện và điều nhóm bỏ sót
+
+*(Ghi nhận hiện trạng nhóm trước phiên phản biện; bổ sung sau khi nhận đáp án T7–T8 từ Coach)*
+
+- **Điều nhóm bỏ sót / chưa kiểm:**
+  1. **Chưa hoàn thành chấm 60 mẫu QC trong `ket-qua/qc.csv`:** Đã rút danh sách 60 mẫu (`13/8/8/10/10/11` mẫu mỗi lô) nhưng cả 60 dòng đều chưa điền kết quả kiểm tra trực quan (`0/60`), dẫn tới chưa đủ điều kiện chuyển sang `Release`.
+  2. **Mâu thuẫn sau sửa tại `lo1` và chênh lệch số lượng box trên snapshot bổ sung:** Dù phép dịch `dx = -0,35, dy = +0,35 m` tăng tổng điểm LiDAR thêm `+50,5%` (30.406 → 45.760), 2 box mở sau sửa (`s03f21:p7` và `s03f49:p1`) vẫn lệch (`0/2` đạt), đồng thời tệp `lo1_verified.csv` chỉ có `64/220` cuboid nên chưa thể thay thế `lo1_fixed.json`.
+  3. **Thiếu nhật ký mở box của P1 và xác minh sau sửa cho `lo6`, `lo4`, `lo5`:** Các lượt mở của P1 trên `lo1, lo2, lo6` và 2 lượt mở của P3 trên `lo2` chưa được ghi vào `audit_log.csv`; `lo6` sau hạ `0,45 m` có `rechecked=N` trong `fix_log.csv`; `lo4` và `lo5` chưa có lượt mở kiểm tra trực quan (`0` lượt mở).
+- **Lý do giữ quyết định `Hold` cho cả 6 lô:** Theo thang điểm của bài lab, `Hold` phản ánh trung thực tình trạng thiếu bằng chứng xác minh sau sửa và thiếu kết quả QC chính thức, tránh rủi ro bị trừ nặng nếu kết luận sai `Release` hoặc `Rework`.

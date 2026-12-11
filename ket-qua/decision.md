@@ -1,5 +1,5 @@
 # Quyết định làm việc · Nhóm DangAnhTuyen
-
+- Seed rút mẫu QC: `random.seed("DangAnhTuyen")`
 Phụ trách QC: Nguyễn Thanh Quang (P4). Tổng hợp và chốt chẩn đoán: Đặng Anh Tuyền (P1), theo TEAM.md. Đây là bản tổng hợp chờ xác nhận, chưa phải kết quả khóa/nộp.
 
 ## Đầu vào hiện có
