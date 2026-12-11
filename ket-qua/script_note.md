@@ -27,7 +27,7 @@ Ngưỡng 80% cho L-SIZE gắn cờ trên cả sáu lô, nên tỷ lệ thấp m
 ## Bàn giao cho reviewer
 
 - **P1:** `final_file` hiện là `lo1_fixed.json` và `lo6_fixed.json` cho hai lô đã chạy sửa. Bốn lô còn lại dùng chuỗi rỗng khi giữ bản gốc. Lỗi hệ thống, quyết định và số lượt mở lấy từ bằng chứng của reviewer.
-- **P3:** Hai phép sửa và số trước/sau ở bảng trên dùng để hoàn thiện `fix_log.csv`. Đối chiếu `opened` với lượt thực tế. Các hộp gợi ý cho lo4 gồm `s04f07:p6` (pp_id 156), `s04f27:p8` (583) và `s03f52:p2` (72).
+- **P3:** Hai phép sửa và số trước/sau ở bảng trên dùng để hoàn thiện `fix_log.csv`. Đối chiếu `opened` với lượt thực tế. Mẫu đề nghị cho lo4 gồm hai hộp hụt kích thước nhiều và một hộp gần trung vị ở ba frame khác nhau, trong 35 m và có ít nhất 50 điểm trong hộp gốc. Xem theo `pp_id` lần lượt `949` (`s05f09:p1`), `823` (`s04f07:p22`) và `626` (`s04f27:p10`). Lần lượt có 161 → 192, 107 → 359 và 271 → 853 điểm trong hộp trước và sau thử. Cần xem biên hộp để tránh lấy cả điểm nền hoặc vật bên cạnh.
 - **P4:** Dùng seed `DangAnhTuyen` rút 60 hộp trên phiên bản đã chốt. Nếu chốt bản sửa lo4, chạy lại báo cáo sau sửa và rút lại danh sách trước khi chấm.
 
 ```powershell
