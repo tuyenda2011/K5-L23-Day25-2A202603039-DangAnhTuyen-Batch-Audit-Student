@@ -17,7 +17,7 @@
 
 ## 2. Bảng tổng hợp 6 batch (theo `ket-qua/diagnosis.json` & `ket-qua/decision.md`)
 
-*Ghi chú trạng thái QC:* Nhóm đã rút danh sách **60 mẫu QC** với giá trị khởi tạo ngẫu nhiên cố định `DangAnhTuyen` (`lo1`: 13, `lo2`: 8, `lo3`: 8, `lo4`: 10, `lo5`: 10, `lo6`: 11). Tại thời điểm khóa/tổng hợp, cả 60 dòng đều chưa có kết quả chấm trực tiếp (`0/60` mẫu QC hoàn thành) và `root_cause` để `null`, nên toàn bộ 6 lô được đặt ở trạng thái **Hold** theo đúng quy tắc của bài lab.
+*Ghi chú trạng thái QC:* Nhóm đã rút danh sách **60 mẫu QC** với giá trị khởi tạo ngẫu nhiên cố định `DangAnhTuyen` (`lo1`: 13, `lo2`: 8, `lo3`: 8, `lo4`: 10, `lo5`: 10, `lo6`: 11). Tại thời điểm tổng hợp, chưa khóa bài, cả 60 dòng đều chưa có kết quả chấm trực tiếp (`0/60` mẫu QC hoàn thành) và `root_cause` để `null`, nên cả sáu lô tạm **Hold**; trạng thái này không thay yêu cầu hoàn thành QC trước checkpoint lock.
 
 | Batch | Box ≤50 m | Chẩn đoán (`diagnosis.json`) | Phép sửa & phiên bản rút mẫu (`final_file`) | Lượt mở (`audit_log.csv`) & QC | Quyết định | Dẫn chứng |
 | --- | ---: | --- | --- | --- | --- | --- |
@@ -30,22 +30,22 @@
 
 ## 3. Tóm tắt kết quả các chặng & dẫn chứng trong `ket-qua/`
 
-T1 · Đo mốc đối chiếu ([suspicious link removed]): Frame s01f02 (28 → 22 cuboid) tốn 10,2 / 22 đơn vị công sửa quy ước, tiết kiệm 53,6% so với vẽ mới.
+T1 · Đo mốc đối chiếu ([prelabel_report.md](../../ket-qua/prelabel_report.md)): Frame s01f02 (28 → 22 cuboid) tốn 10,2 / 22 đơn vị công sửa quy ước, tiết kiệm 53,6% so với vẽ mới.
 
-T2 · Kế hoạch kiểm định ([suspicious link removed]): Đề ra 4 giả thuyết bác bỏ bằng số (L-Z, L-SIZE, L-XY, L-YAW), yêu cầu class n ≥ 15 và ngân sách 40 lượt mở box.
+T2 · Kế hoạch kiểm định ([audit_plan.md](../../ket-qua/audit_plan.md)): Đề ra 4 giả thuyết bác bỏ bằng số (L-Z, L-SIZE, L-XY, L-YAW), yêu cầu class n ≥ 15 và ngân sách 40 lượt mở box.
 
-T3 & T5 · Sàng lọc script & Báo cáo lỗi model ([suspicious link removed], [suspicious link removed], [suspicious link removed]):
+T3 & T5 · Sàng lọc script & Báo cáo lỗi model ([batch_report.json](../../ket-qua/batch_report.json), [model_defect_report.md](../../ket-qua/model_defect_report.md), [script_note.md](../../ket-qua/script_note.md)):
 
     Phát hiện 516 cờ trên 456 / 1.060 cuboid (43,0%) trong bán kính ≤ 50 m (400 E2, 66 E3, 50 E6), tập trung ở Car (296) và Cyclist (134), phân bố theo khoảng cách <15 m (98), 15–<30 m (190), 30–50 m (168).
 
-    Ghi nhận hạn chế của script (L-SIZE < 80% cờ cả 6 lô; L-XY lệch tâm do LiDAR chỉ thấy một mặt vật; L-Z nhiễu địa hình), đồng thời lập 3 phiếu theo dõi: [suspicious link removed] (lo3), [suspicious link removed] (lo6), [suspicious link removed] (lo1).
+    Ghi nhận hạn chế của script (L-SIZE < 80% cờ cả 6 lô; L-XY lệch tâm do LiDAR chỉ thấy một mặt vật; L-Z nhiễu địa hình), đồng thời lập 3 phiếu theo dõi: [TK-1](../../ket-qua/tickets/TK-1.md) (lo3), [TK-2](../../ket-qua/tickets/TK-2.md) (lo6), [TK-3](../../ket-qua/tickets/TK-3.md) (lo1).
 
-T4 & T6 · Nhật ký mở box & Quyết định làm việc ([suspicious link removed], [suspicious link removed], [suspicious link removed]):
+T4 & T6 · Nhật ký mở box & Quyết định làm việc ([audit_log.csv](../../ket-qua/audit_log.csv), [decision.md](../../ket-qua/decision.md), [diagnosis.json](../../ket-qua/diagnosis.json)):
 
     Ghi nhận chính thức 5 lượt mở (opened=Y) của P3 (lo1: 2 lượt, lo3: 3 lượt), nằm trong ngân sách 40 lượt.
 
     Đã rút đủ 60 mẫu QC (qc.csv, seed DangAnhTuyen) nhưng chưa có lượt chấm xác nhận (0/60), nên toàn bộ 6 lô được giữ Hold
-    .
+
 
 ## 4. Kết luận sau phản biện và điều nhóm bỏ sót
 

@@ -19,6 +19,18 @@ Số lượt mở (`opened`) lấy từ `audit_log.csv` hiện có (5 lượt), 
 
 ## Hoàn thiện
 
+### Người phụ trách theo TEAM.md
+
+| Vai | Thành viên | Trách nhiệm còn lại |
+| --- | --- | --- |
+| P1 | Đặng Anh Tuyền | Tổng hợp bằng chứng, xác nhận nguyên nhân gốc và quyết định cuối trong diagnosis.json; cập nhật TK-3; chạy kiểm tra khóa bài khi đủ điều kiện. |
+| P2 | Nguyễn Cao Ngọc Đức | Xác nhận bản cuối đầy đủ lo1 và lựa chọn bản lo4; đồng bộ báo cáo sau sửa và rút lại QC nếu phiên bản thay đổi. |
+| P3 | Lê Trung Tá | Bổ sung các lượt thực tế còn thiếu trong audit_log.csv; đối chiếu bản xuất lo1 và ghi kết quả kiểm tra lại trong fix_log.csv. |
+| P4 | Nguyễn Thanh Quang | Phụ trách 60 mẫu QC: tổ chức xem đúng hộp trên phiên bản cuối, ghi người thực sự kiểm tra và kết quả; tổng hợp, xác thực QC và cập nhật quyết định. |
+| P5 | Trần Thọ Lâm | Cập nhật slide, báo cáo nhóm và kết luận theo kết quả đã xác nhận; chuẩn bị bài nộp sau khi khóa kết quả. |
+
+Tên trên là phân công công việc, không phải xác nhận người đó đã hoàn thành kiểm tra. Cột reviewer trong qc.csv chỉ ghi người thực sự đã xem mẫu; ghi chú phân công không được tính là kết quả QC.
+
 1. Đức (P2) và Tá (P3) xác nhận bản đầy đủ lo1, chốt bản lo4 và ghi kết quả giữ/hoàn tác phép sửa.
 2. Tá bổ sung nhật ký từ lượt kiểm tra thực tế; người kiểm tra sau sửa cập nhật `fix_log.csv`.
 3. Quang cùng người kiểm tra xem đúng phiên bản CVAT, điền người kiểm tra, mã lỗi, mức độ và ghi chú vào các cột `reviewer/code/level/note`. Không điền `OK` cho mẫu chưa xem.
