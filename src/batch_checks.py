@@ -16,6 +16,7 @@ The other lot rules, and the thresholds, are the group's work: write them from a
 """
 
 import argparse
+from collections import Counter
 import csv
 import json
 import math
@@ -43,12 +44,13 @@ MAX_RANGE = 50.0
 class LotContext:
     """Point clouds and boxes of one lot. Every method takes a box and uses that box's frame."""
 
-    def __init__(self, lot_dir, boxes):
+    def __init__(self, lot_dir, boxes, peers=()):
         self.lot_dir = Path(lot_dir)
         self.by_frame = {}
         for box in boxes:
             self.by_frame.setdefault(box["frame"], []).append(box)
         self._points = {}
+        self.peers = peers
 
     def points(self, frame):
         if frame not in self._points:
@@ -108,23 +110,96 @@ def rule_points(box, ctx):
 
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
+MIN_CLASS = 15
+TYPICAL_CAR = dict(zip("lwh", (4.42, 1.80, 1.55)))
+
+
+def grouped(boxes):
+    groups = {}
+    for box in boxes:
+        groups.setdefault(box["label"], []).append(box)
+    return groups
+
+
+def peer_median(ctx, cls, measurement):
+    values = [statistics.median(map(measurement, peer[cls])) for peer in ctx.peers
+              if len(peer.get(cls, [])) >= MIN_CLASS]
+    return statistics.median(values) if values else None
+
+
+def batch_result(code, evidence):
+    return {"flag": any(row["trigger"] for row in evidence.values()),
+            "type": code, "evidence": evidence}
+
+
 def batch_rule_base(lot, ctx):
-    """Example: median box base per class against REF_BASE. Threshold 0.25 m is a placeholder."""
-    evidence, flag = {}, False
-    for cls, ref in REF_BASE.items():
-        values = [base(b) for b in lot if b["label"] == cls]
-        if len(values) < 5:
+    rows = {}
+    for cls, group in grouped(lot).items():
+        median = statistics.median(map(base, group))
+        peer = peer_median(ctx, cls, base)
+        gaps = [base(box) - ground for box in group if (ground := ctx.ground_z(box)) is not None]
+        local = statistics.median(gaps) if gaps else None
+        local_shift = len(gaps) >= MIN_CLASS and abs(local) > 0.25
+        peer_shift = peer is not None and abs(median - peer) > 0.25
+        # Small, strongly corroborated cases remain review cues, as in the starter.
+        small = (5 <= len(group) < MIN_CLASS and len(gaps) >= 5
+                 and abs(local) > 0.50 and abs(median - REF_BASE[cls]) > 0.50)
+        rows[cls] = {"n": len(group), "n_ground": len(gaps), "median_base_m": round(median, 3),
+                     "reference_m": REF_BASE[cls], "peer_median_m": peer,
+                     "median_base_minus_ground_m": None if local is None else round(local, 3),
+                     "small_sample_screen": small,
+                     "trigger": bool((len(group) >= MIN_CLASS and (local_shift or peer_shift)) or small)}
+    result = batch_result("L-Z", rows)
+    result["evidence"].update({f"median_base_{cls.lower()}": row["median_base_m"] for cls, row in rows.items()})
+    return result
+
+
+def batch_rule_size(lot, ctx):
+    rows = {}
+    for cls, group in grouped(lot).items():
+        medians = {axis: statistics.median(box[axis] for box in group) for axis in "lwh"}
+        peers = {axis: peer_median(ctx, cls, lambda box: box[axis]) for axis in "lwh"}
+        delta = {axis: medians[axis] / value - 1 for axis, value in peers.items() if value is not None}
+        inside = sum(all(lo <= box[k] <= hi for k, (lo, hi) in zip("lwh", SIZES[cls])) for box in group)
+        rows[cls] = {"n": len(group), "inside_count": inside, "inside_fraction": round(inside / len(group), 4),
+                     "medians_m": {k: round(v, 3) for k, v in medians.items()}, "peer_medians_m": peers,
+                     "relative_to_peers": {k: round(v, 4) for k, v in delta.items()},
+                     "relative_to_typical_car": {k: round(medians[k] / v - 1, 4)
+                                                 for k, v in TYPICAL_CAR.items()} if cls == "Car" else {},
+                     "trigger": len(group) >= MIN_CLASS and
+                     (inside / len(group) < 0.8 or any(abs(v) > 0.10 for v in delta.values()))}
+    return batch_result("L-SIZE", rows)
+
+
+def batch_rule_center(lot, ctx):
+    rows = {}
+    for cls, group in grouped(lot).items():
+        if cls not in {"Car", "Cyclist"}:
             continue
-        median = round(statistics.median(values), 3)
-        evidence[f"median_base_{cls.lower()}"] = median
-        evidence[f"n_{cls.lower()}"] = len(values)
-        if abs(median - ref) > 0.25:
-            flag = True
-            evidence[f"ref_{cls.lower()}"] = ref
-    return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
+        offsets = []
+        for box in group:
+            points = ctx.points_in(box)
+            if len(points) >= 5:
+                offsets.append(np.median(points[:, :2], axis=0) - (box["x"], box["y"]))
+        dx, dy = map(float, np.median(offsets, axis=0)) if offsets else (None, None)
+        distance = math.hypot(dx, dy) if offsets else None
+        rows[cls] = {"n": len(group), "n_supported": len(offsets), "median_dx_m": dx, "median_dy_m": dy,
+                     "norm_m": distance, "trigger": len(offsets) >= MIN_CLASS and distance > 0.25}
+    return batch_result("L-XY", rows)
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+def batch_rule_yaw(lot, ctx):
+    pairs = []
+    for box in lot:
+        if box["label"] != "Cyclist":
+            continue
+        cars = [other for other in ctx.neighbors(box, 8) if other["label"] == "Car"]
+        if cars:
+            closest = min(cars, key=lambda car: math.hypot(box["x"] - car["x"], box["y"] - car["y"]))
+            pairs.append(abs(math.remainder(box["yaw"] - closest["yaw"], math.tau)) > math.radians(135))
+    rate = sum(pairs) / len(pairs) if pairs else None
+    return batch_result("L-YAW", {"Cyclist": {"opposite": sum(pairs), "pairs": len(pairs),
+                       "fraction": rate, "trigger": len(pairs) >= 10 and rate >= 0.4}})
 
 
 def read_lot(path):
@@ -177,23 +252,49 @@ def run(lots):
     box_rules = [(n, f) for n, f in globals().items() if n.startswith("rule_") and callable(f)]
     lot_rules = [(n, f) for n, f in globals().items() if n.startswith("batch_rule_") and callable(f)]
     report, flags, table = [], [], []
-    for name, (lot_dir, path) in lots.items():
-        boxes = read_lot(path)
-        ctx = LotContext(lot_dir, boxes)
+    by_lot = {name: read_lot(path) for name, (_, path) in lots.items()}
+    groups = {name: grouped(boxes) for name, boxes in by_lot.items()}
+    counts_by_lot = {}
+    for name, (lot_dir, _) in lots.items():
+        boxes = by_lot[name]
+        ctx = LotContext(lot_dir, boxes, [group for other, group in groups.items() if name != other])
+        counts = Counter()
         for box in boxes:
             for rule_name, rule in box_rules:
-                flags.extend((name, box["frame"], box["box_id"], box["label"], code, rule_name)
-                             for code in rule(box, ctx))
-        entries = []
+                for code in rule(box, ctx):
+                    counts[code] += 1
+                    flags.append((name, box["frame"], box["box_id"], box["label"], code, rule_name))
+        counts_by_lot[name] = (len(boxes), counts)
+        entries, diagnostics = [], {}
         for rule_name, rule in lot_rules:
             result = rule(boxes, ctx)
-            if result.get("type") not in LOT_TYPES or not isinstance(result.get("evidence", {}), dict):
+            code, evidence = result.get("type"), result.get("evidence", {})
+            if code not in LOT_TYPES or not isinstance(evidence, dict):
                 raise ValueError(f"{rule_name} trả type ngoài {LOT_TYPES} hoặc evidence không phải dict")
+            diagnostics[code] = evidence
             if result.get("flag"):
-                entries.append({"lot": name, "flag": True, "type": result["type"],
-                                "evidence": result.get("evidence", {}), "rule": rule_name})
-        report.extend(entries or [{"lot": name, "flag": False, "type": "L-NONE", "evidence": {}}])
+                entries.append({"lot": name, "flag": True, "type": code, "evidence": evidence, "rule": rule_name})
+        if entries:
+            flagged_codes = {entry["type"] for entry in entries}
+            entries[0]["other_checks"] = {code: result for code, result in diagnostics.items()
+                                          if code not in flagged_codes}
+            report.extend(entries)
+        else:
+            report.append({"lot": name, "flag": False, "type": "L-NONE", "evidence": diagnostics})
         table.extend(class_table(name, boxes))
+    for entry in report:
+        name = entry["lot"]
+        total, counts = counts_by_lot[name]
+        summary = {}
+        for code in ("E2", "E3", "E6"):
+            fraction = counts[code] / total if total else None
+            peers = [peer_counts[code] / n for other, (n, peer_counts) in counts_by_lot.items()
+                     if other != name and n]
+            peer = statistics.median(peers) if peers else None
+            summary[code] = {"count": counts[code], "fraction": fraction, "peer_median": peer,
+                             "outlier": bool(fraction is not None and peer is not None
+                                             and fraction >= 0.25 and fraction >= 2 * peer)}
+        entry["box_screen"] = {"n": total, "codes": summary}
     return report, flags, table
 
 

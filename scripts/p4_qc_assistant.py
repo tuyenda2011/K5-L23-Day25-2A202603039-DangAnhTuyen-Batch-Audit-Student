@@ -84,17 +84,23 @@ def _shape_index(task, job):
         attrs = {spec.get(attr.spec_id): attr.value for attr in (getattr(shape, "attributes", None) or [])}
         pp_id = str(attrs.get("pp_id", "")).strip()
         frame = next((name for name, index in frames.items() if index == shape.frame), None)
-        if frame and pp_id:
+        if frame:
             by_frame_pp.setdefault((frame, pp_id), []).append((shape, label, attrs))
     return frames, by_frame_pp
 
 
-def select_shape(frame_exists, by_frame_pp, frame, pp_id, class_name):
-    """Resolve the intended source frame + pp_id + class to one CVAT shape only."""
+def select_shape(frame_exists, by_frame_pp, frame, pp_id, class_name, source=None):
+    """Use a unique pp_id match, or exact geometry if the source has no pp_id."""
     if not frame_exists:
         return None, "Frame không có trong task CVAT"
     if not str(pp_id).strip():
-        return None, "Không có pp_id để ánh xạ cuboid"
+        if not source:
+            return None, "Không có pp_id hoặc hình học gốc để đối chiếu"
+        matches = [shape for shape, label, attrs in by_frame_pp.get((frame, ""), [])
+                   if label.name == class_name and not geometry_warnings(shape, source, attrs)]
+        if len(matches) != 1:
+            return None, f"Hình học khớp {len(matches)} shape; cần đối chiếu thủ công"
+        return matches[0], ""
     matches = [(shape, label) for shape, label, _attrs in by_frame_pp.get((frame, str(pp_id).strip()), [])
                if label.name == class_name]
     if len(matches) != 1:
@@ -102,8 +108,12 @@ def select_shape(frame_exists, by_frame_pp, frame, pp_id, class_name):
     return matches[0][0], ""
 
 
-def resolve_task(task_list, group, lot):
+def resolve_task(task_list, group, lot, prefer_review=False):
     expected = f"D25-{group}-{lot}".casefold()
+    if prefer_review:
+        candidates = [task for task in task_list if str(getattr(task, "name", "")).casefold() == f"{expected}-review"]
+        if candidates:
+            return (candidates[0], "") if len(candidates) == 1 else (None, "Có nhiều task bản sửa")
     matches = [task for task in task_list if str(getattr(task, "name", "")).casefold() == expected]
     return (matches[0], "") if len(matches) == 1 else (None, f"expected one exact task, found {len(matches)}")
 
@@ -177,7 +187,8 @@ def cvat_records(queue):
         for row in queue:
             key = (row["lot"], row["frame"], row["box_id"])
             rec = {"shape_id": None, "mapped": False, "version_matched": False, "geometry": {}, "warnings": [], "url": ""}
-            task_ref, task_error = resolve_task(task_list, group, row["lot"])
+            task_ref, task_error = resolve_task(task_list, group, row["lot"],
+                                                prefer_review=files[row["lot"]].name.endswith("_fixed.json"))
             if task_error:
                 rec["warnings"].append(f"Chưa phát hiện task cho {row['lot']}")
                 records[key] = rec
@@ -209,7 +220,8 @@ def cvat_records(queue):
             source_box = source_boxes[source_index] if 0 <= source_index < len(source_boxes) else {}
             source_pp = str(source_box.get("pp_id", "")).strip()
             pp_id = str(row.get("pp_id", "") or source_pp).strip()
-            shape, mapping_error = select_shape(row["frame"] in frames, shapes, row["frame"], pp_id, row["class"])
+            shape, mapping_error = select_shape(row["frame"] in frames, shapes, row["frame"], pp_id,
+                                                row["class"], source_box)
             if mapping_error:
                 rec["warnings"].append(mapping_error)
             else:
