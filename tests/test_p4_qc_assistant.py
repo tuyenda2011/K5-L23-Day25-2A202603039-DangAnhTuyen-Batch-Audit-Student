@@ -203,10 +203,23 @@ class AssistantTest(unittest.TestCase):
         (self.root / "ket-qua" / "batch_report_sau_sua.json").write_text(json.dumps(report), encoding="utf-8")
         self.assertFalse(p4_finalize.finalized()[0])
 
-    def test_only_p2_fixed_files_are_eligible_as_final_versions(self):
+    def test_original_lot_can_be_the_final_version_with_matching_report(self):
         (self.root / "ket-qua" / "lo6_fixed.json").unlink()
+        self.assertEqual(p4_finalize.final_files()["lo6"], self.root / "data" / "lo6" / "prelabel.json")
+        self.assertFalse(p4_finalize.finalized()[0])
+        self.write_recomputed_batch_report()
         ready, _ = p4_finalize.finalized()
-        self.assertFalse(ready)
+        self.assertTrue(ready)
+
+    def test_report_can_contain_multiple_distinct_rules_for_one_lot(self):
+        report = self.write_recomputed_batch_report()
+        report[0].update(flag=True, type="L-Z")
+        report.append(dict(report[0], type="L-XY"))
+        path = self.root / "ket-qua" / "batch_report_sau_sua.json"
+        path.write_text(json.dumps(report), encoding="utf-8")
+        from src import batch_checks
+        with patch.object(batch_checks, "run", return_value=(report, [], [])):
+            self.assertTrue(p4_finalize.finalized()[0])
 
     def test_official_queue_requires_current_pipeline_hashes(self):
         self.write_recomputed_batch_report()
