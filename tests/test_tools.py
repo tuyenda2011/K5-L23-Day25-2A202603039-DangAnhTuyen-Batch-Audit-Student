@@ -113,6 +113,33 @@ class ToolTest(unittest.TestCase):
         self.assertEqual((verdict["lo1"], verdict["lo2"], verdict["lo3"]), ("Release", "Rework", "Release"))
         self.assertIn("E2 4/", next(line for line in summary.splitlines() if line.startswith("lo2 ")))
 
+    def test_qc_validate_checks_hash_duplicates_reviewer_and_targets(self):
+        from labkit.qc_contract import population
+        from scripts.qc_sample import validate
+
+        files = {f"lo{i}": self.data / f"lo{i}" / "prelabel.json" for i in range(1, 7)}
+        eligible = population(files)
+        # Keep 10 unique eligible boxes per lot to exercise both totals and per-lot thresholds.
+        rows = []
+        for lot in sorted(files):
+            for item_lot, frame, box_id, label, digest in [item for item in eligible if item[0] == lot][:10]:
+                rows.append({"lot": item_lot, "frame": frame, "box_id": box_id, "class": label,
+                             "lot_sha256": digest, "reviewer": "P1", "code": "OK", "level": "", "note": ""})
+        self.assertEqual(validate(rows, eligible), [])
+        thin_issues = validate(rows[:7] + rows[10:], eligible)
+        self.assertTrue(any("57/60" in issue for issue in thin_issues))
+        self.assertTrue(any("lo1=7/8" in issue for issue in thin_issues))
+        bad = [dict(row) for row in rows]
+        bad[0]["reviewer"] = ""
+        bad[1]["lot_sha256"] = "0" * 64
+        bad[2] = dict(bad[0])
+        bad[3]["reviewer"] = "P9"
+        issues = validate(bad, eligible)
+        self.assertTrue(any("duplicate" in issue for issue in issues))
+        self.assertTrue(any("reviewer" in issue for issue in issues))
+        self.assertTrue(any("outside P1-P5" in issue for issue in issues))
+        self.assertTrue(any("hash mismatch" in issue for issue in issues))
+
     def test_audit_report_counts_openings_only(self):
         log = self.tmp / "audit_log.csv"
         rows = [dict.fromkeys(AUDIT_FIELDS, "") | {"lot": "lo1", "frame": FRAMES[0], "box_id": f"p{k}",
