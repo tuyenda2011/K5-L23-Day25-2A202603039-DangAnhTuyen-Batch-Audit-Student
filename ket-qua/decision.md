@@ -11,13 +11,13 @@ P2 đã bàn giao `script_note.md`, báo cáo trước/sau sửa, `lo1_fixed.jso
 | Lô | Phiên bản rút mẫu | Mẫu QC chờ | Lượt mở đã ghi (`opened=Y`) | Quyết định làm việc | Điều kiện còn chờ |
 | --- | --- | ---: | ---: | --- | --- |
 | lo1 | lo1_fixed.json | 13 | 2 | Hold | Hai hộp vẫn lệch sau dịch XY; đối chiếu bản xuất chỉ có 64/220 hộp 3D và chốt bản đầy đủ. |
-| lo2 | Nhãn gợi ý ban đầu | 8 | 0 | Hold | Bổ sung hai lượt mở được nhắc trong báo cáo P3 nhưng chưa có nhật ký; thực hiện QC. |
+| lo2 | Nhãn gợi ý ban đầu | 8 | 2 | Hold | Đã bổ sung hai lượt audit vòng 3 từ báo cáo P3: lệch góc và đáy không chạm đất, chưa đo mức lệch; thực hiện QC. |
 | lo3 | Nhãn gợi ý ban đầu | 8 | 3 | Hold | Ba hộp đã xem đúng hướng, chưa chứng minh đạt mọi tiêu chí; thực hiện QC. |
 | lo4 | Nhãn gợi ý ban đầu | 10 | 0 | Hold | Kiểm tra các hộp nghi lỗi L-SIZE và chốt giữ bản gốc hay dùng bản thử thay đổi kích thước. |
 | lo5 | Nhãn gợi ý ban đầu | 10 | 0 | Hold | Kiểm tra mẫu thực tế; phân biệt cảnh báo với lỗi đã xác nhận. |
 | lo6 | lo6_fixed.json | 11 | 0 | Hold | Số đo Z cải thiện nhưng nhật ký sửa chưa ghi kiểm tra lại; cần kiểm tra sau sửa và thực hiện QC. |
 
-Số lượt mở (`opened`) lấy từ `audit_log.csv` hiện có (5 lượt), không cộng lượt chỉ nhắc trong báo cáo. Mã `L-*` trong `diagnosis.json` là chẩn đoán làm việc; lo4 vẫn là nghi vấn. Trường `final_file` phản ánh phiên bản rút mẫu, không có nghĩa đã đạt QC. Nguyên nhân gốc chưa xác nhận nên `root_cause` để `null`. Giá trị `Hold` nghĩa là tạm giữ, chờ đủ bằng chứng để quyết định.
+Số lượt mở (`opened`) lấy từ `audit_log.csv` hiện có: 7 lượt P3, gồm lo1=2, lo2=2, lo3=3. Hai dòng lo2 được bổ sung từ báo cáo P3 và báo cáo lỗi model, có ghi nguồn; không phải hai lượt mở mới. Mẫu lo1 `s03f21:p7` trùng danh sách QC đã được bổ sung ghi chú audit P3, nhưng chưa có kết luận QC T6 hoặc mức độ. Mã `L-*` trong `diagnosis.json` là chẩn đoán làm việc; lo4 vẫn là nghi vấn. `final_file` phản ánh phiên bản rút mẫu, không có nghĩa đã đạt QC. Nguyên nhân gốc chưa xác nhận nên `root_cause` để `null`. `Hold` nghĩa là tạm giữ, chờ đủ bằng chứng để quyết định.
 
 ## Hoàn thiện
 
