@@ -4,6 +4,8 @@ Phụ trách QC: Nguyễn Thanh Quang (P4). Tổng hợp và chốt chẩn đoá
 
 ## Đầu vào hiện có
 
+Bổ sung đối chiếu bằng công cụ: `qc_measurements.md` ghi số đo đủ 60 mẫu; `qc_visual_findings.md` ghi nhận định sơ bộ của trợ lý AI sau khi xem các góc dựng cục bộ. Ba mẫu vượt ngưỡng E3 theo số đo; ảnh chiếu và các trường hợp che khuất chưa được xác nhận độc lập nên không chuyển các nhận định đó thành kết quả reviewer của P1–P5. Số mẫu QC chính thức hoàn thành vẫn là 0.
+
 P2 đã bàn giao `script_note.md`, báo cáo trước/sau sửa, `lo1_fixed.json`, `lo6_fixed.json` và danh sách chờ kiểm tra `qc.csv`. Bốn lô còn lại dùng nhãn gợi ý ban đầu. Có 60 mẫu được rút với giá trị khởi tạo ngẫu nhiên cố định `DangAnhTuyen`; cả 60 dòng chưa có người kiểm tra và kết quả nên số mẫu QC hoàn thành là 0. Không dùng số cảnh báo của chương trình thay cho số lỗi được người kiểm tra xác nhận.
 
 | Lô | Phiên bản rút mẫu | Mẫu QC chờ | Lượt mở đã ghi (`opened=Y`) | Quyết định làm việc | Điều kiện còn chờ |
