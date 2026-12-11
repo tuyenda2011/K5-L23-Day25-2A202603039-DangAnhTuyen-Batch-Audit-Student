@@ -1,13 +1,17 @@
-# TK-1 · Cyclist nghi ngược hướng trên lo3
+# TK-1 · Kiểm chứng nghi vấn L-YAW Cyclist lo3
 
 - **Mã:** TK-1
 - **Batch:** lo3
-- **Mức:** chinh
-- **Trạng thái:** mở
-- **Kiểu:** L-YAW
-- **Hiện tượng:** 7/17 Cyclist trong bán kính 50 m có góc lệch tuyệt đối hơn 135° so với Car gần nhất trong 8 m.
-- **Bằng chứng:** `batch_report.json` chưa tạo quy tắc L-YAW riêng; phép đo từ `data/lo3/prelabel.json` cho 17 cặp, 7 cặp (41,2%) ngược hướng theo ngưỡng >135°.
-- **Ví dụ:** Cần ghi frame/box_id sau khi đối chiếu 2 box Cyclist nghi ngược trong CVAT.
-- **Tác động:** Nghi ảnh hưởng ít nhất 7 Cyclist trong phạm vi đo; nếu ngược hướng thực sự trên camera, yaw sai có thể làm sai va chạm/suy hướng đầu xe.
-- **Đề nghị:** Đội model kiểm tra quy đổi yaw 0–360° và đầu–đuôi Cyclist; chỉ áp dụng phép `--dyaw` cả lô sau khi ≥2 box được xác nhận cùng loại lỗi trên camera.
-- **Đã làm:** Chưa sửa `lo3`; giữ phiên bản gốc cho tới khi xác nhận trực tiếp.
+- **Mức:** chưa xác nhận lỗi; không gán mức lỗi thực tế.
+- **Trạng thái:** nghi vấn chưa được xác nhận qua mẫu trực tiếp; không sửa hàng loạt.
+- **Kiểu:** L-YAW (giả thuyết).
+- **Hiện tượng:** 7/17 cặp Cyclist–Car gần trong 8 m có Δyaw >135° (41,2%).
+- **Bằng chứng:** `script_note.md` và báo cáo P2 `d800d3b`; P3 kiểm tra CVAT 3 box:
+  - `s03f14:p25`, pp_id=787, 177,25°: đúng yaw.
+  - `s03f45:p3`, pp_id=957, 175,72°: đúng yaw; E2 chưa xác minh.
+  - `s03f45:p29`, pp_id=418, 171,97°: đúng yaw.
+- **Tác động:** 0/3 mẫu xác nhận lỗi yaw; chưa xác định số lỗi thật của toàn lô. Khác hướng lưu thông không đồng nghĩa đảo đầu.
+- **Đề nghị:** cải thiện sàng lọc bằng hướng làn/đầu xe; chỉ xoay cả lô khi có bằng chứng trực tiếp đủ mạnh.
+- **Đã làm:** giữ pre-label gốc lo3, ghi 3 lượt mở P3 trong `audit_log.csv`. Không tuyên bố box hoàn toàn OK vì chỉ kiểm yaw.
+
+Phiếu ghi nhận cảnh báo chưa được xác nhận, không phải phiếu khẳng định lỗi model. Nếu yêu cầu 3 phiếu lỗi đã xác nhận, nhóm cần thêm bằng chứng trực quan cho một vấn đề khác.
