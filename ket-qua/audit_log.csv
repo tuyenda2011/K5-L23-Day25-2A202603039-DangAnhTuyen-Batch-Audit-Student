@@ -1,1 +1,4 @@
 lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note
+lo4,s05f09,p1,Car,1,P3,N,E3,,,N,"Script E3/E2; pp_id=949; lwh=2.4305/1.4582/1.2509 m; nghi L-SIZE, chua mo CVAT."
+lo4,s03f52,p27,Car,1,P3,N,E3,,,N,"Script E3/E2; pp_id=188; lwh=2.8554/1.3999/1.1761 m; nghi L-SIZE, chua mo CVAT."
+lo4,s02f27,p9,Car,1,P3,N,,,,N,Box gan trung vi lo4; pp_id=324; lwh=3.5372/1.4917/1.2619 m; ngoai Bang 4.3 nhung khong co co trong flags.csv; chua mo CVAT.
