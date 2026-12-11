@@ -1,3 +1,3 @@
 lot,scope,class,param,value,reason,n_boxes,before,after,rechecked
-lo1,lot,all,dx;dy,-0.35;+0.35,L-XY; P2 script_note.md và TK-3; bản lo1_fixed.json trên d800d3b,220,30406 điểm / cùng 219 ID trong 50m,45760 điểm (+50.5%); L-XY Car vẫn bị sàng lọc (norm 0.273m),N
+lo1,lot,all,dx;dy,-0.35;+0.35,L-XY; P2 script_note.md và TK-3; bản lo1_fixed.json trên d800d3b,220,30406 điểm / cùng 219 ID trong 50m,"45760 điểm (+50.5%); L-XY Car vẫn bị sàng lọc (norm 0.273m); P3: 0/2 box xác minh đạt (pp_id 91,49 vẫn lệch); chưa chốt giữ/hoàn tác. P3 báo đã chỉnh sửa bổ sung lo1; snapshot lo1_verified.csv có 64 cuboid/6 frame, thiếu 156 so với bản fixed; chưa xác định nguyên nhân và chưa xác nhận bản cuối.",Y
 lo6,lot,all,dz,-0.45,L-Z; P2 script_note.md; bản lo6_fixed.json trên d800d3b,192,median base-ground Car +0.518m; Cyclist +0.555m,Car +0.068m; Cyclist +0.105m; E2 135->73; còn L-SIZE/L-XY sàng lọc,N

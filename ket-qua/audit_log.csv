@@ -5,3 +5,5 @@ lo4,s02f27,p9,Car,1,P3,N,,,,N,Box gan trung vi lo4; pp_id=324; lwh=3.5372/1.4917
 lo3,s03f14,p25,Cyclist,2,P3,Y,,,,N,"pp_id=787; P3 xác nhận đúng yaw, giữ nguyên; chỉ kiểm yaw."
 lo3,s03f45,p3,Cyclist,2,P3,Y,,,,N,"pp_id=957; P3 xác nhận đúng yaw, giữ nguyên; chỉ kiểm yaw. E2 chưa xác minh."
 lo3,s03f45,p29,Cyclist,2,P3,Y,,,,N,"pp_id=418; P3 xác nhận đúng yaw, giữ nguyên; chỉ kiểm yaw."
+lo1,s03f21,p7,Car,3,P3,Y,,,,N,"pp_id=91; Task 60; lo1_fixed.json; cuboid vẫn bị lệch sau dịch XY; xác minh chưa đạt; chưa đo độ lệch còn lại. P3 sau đó báo đã chỉnh sửa lo1 trên CVAT; chưa xác nhận hình học riêng từng pp_id. lo1_verified.csv có 64 cuboid/6 frame, so với 220 của bản fixed; cần đối chiếu lại. fixed=N ở đây là chưa xác nhận sửa đạt, không phải phủ nhận thao tác."
+lo1,s03f49,p1,Car,3,P3,Y,,,,N,"pp_id=49; Task 60; lo1_fixed.json; cuboid vẫn bị lệch sau dịch XY; xác minh chưa đạt; chưa đo độ lệch còn lại. P3 sau đó báo đã chỉnh sửa lo1 trên CVAT; chưa xác nhận hình học riêng từng pp_id. lo1_verified.csv có 64 cuboid/6 frame, so với 220 của bản fixed; cần đối chiếu lại. fixed=N ở đây là chưa xác nhận sửa đạt, không phải phủ nhận thao tác."
