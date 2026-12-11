@@ -1,0 +1,36 @@
+{
+  "group": "DangAnhTuyen",
+  "status": "draft_pending_final_versions_and_human_qc",
+  "lots": {
+    "lo1": {
+      "flag": true, "type": "L-XY", "scope": "lot", "fix": {"dx": -0.35, "dy": 0.35},
+      "evidence": "P2 dịch 220 box, điểm trong cùng 219 box tăng 30406 lên 45760. P3 ghi 2 box pp_id 91,49 vẫn lệch sau sửa. Snapshot bổ sung 64/220 cuboid chưa được xác nhận đầy đủ. Bản fixed là phiên bản rút mẫu, chưa được chấp nhận cuối. QC 13 mẫu chưa review.",
+      "verdict": "Hold", "root_cause": null, "opened": 2, "final_file": "lo1_fixed.json"
+    },
+    "lo2": {
+      "flag": false, "type": "L-NONE", "scope": "", "fix": {},
+      "evidence": "Giữ pre-label gốc. P1 báo không thấy lỗi hệ thống; P3 nhắc 2 lượt mở nhưng audit_log.csv chưa có dòng tương ứng nên chưa tính opened. QC 8 mẫu chưa review. Chưa kết luận đạt chất lượng.",
+      "verdict": "Hold", "root_cause": null, "opened": 0, "final_file": ""
+    },
+    "lo3": {
+      "flag": false, "type": "L-NONE", "scope": "", "fix": {},
+      "evidence": "Giữ bản gốc. P3 ghi 3 lượt mở Cyclist pp_id 787,957,418 đều đúng yaw; chỉ kiểm yaw, không chứng minh mọi mã lỗi đều đạt. Tín hiệu L-YAW 7/17 cặp chưa xác nhận lỗi hệ thống. QC 8 mẫu chưa review.",
+      "verdict": "Hold", "root_cause": null, "opened": 3, "final_file": ""
+    },
+    "lo4": {
+      "flag": true, "type": "L-SIZE", "scope": "Car", "fix": {},
+      "evidence": "Nghi vấn: 0/135 Car trong Bảng 4.3; scale thử 1.16 đưa 71/135 vào dải nhưng chưa được chọn. Ba ứng viên audit đều opened=N. Dùng bản gốc cho hàng chờ hiện tại. QC 10 mẫu chưa review; chưa xác nhận lỗi cả lô.",
+      "verdict": "Hold", "root_cause": null, "opened": 0, "final_file": ""
+    },
+    "lo5": {
+      "flag": false, "type": "L-NONE", "scope": "", "fix": {},
+      "evidence": "Giữ pre-label gốc; cờ E2/E3/E6 cần reviewer xác minh, chưa có lỗi hệ thống được xác nhận. Không có lượt mở trong audit_log.csv. QC 10 mẫu chưa review.",
+      "verdict": "Hold", "root_cause": null, "opened": 0, "final_file": ""
+    },
+    "lo6": {
+      "flag": true, "type": "L-Z", "scope": "lot", "fix": {"dz": -0.45},
+      "evidence": "P2 hạ 192 box 0.45 m: base-ground Car +0.518 xuống +0.068 m; Cyclist +0.555 xuống +0.105 m; E2 135 xuống 73. Fix log rechecked=N. API 192/192 trước đây chỉ so phiên bản pre-label, không xác nhận hình học bản sửa. QC 11 mẫu chưa review.",
+      "verdict": "Hold", "root_cause": null, "opened": 0, "final_file": "lo6_fixed.json"
+    }
+  }
+}

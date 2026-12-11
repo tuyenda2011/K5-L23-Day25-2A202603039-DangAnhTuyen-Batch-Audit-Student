@@ -10,7 +10,7 @@
 - Thống kê cỡ mẫu 6 lô (`check_setup.py --counts`), xây dựng và push kế hoạch kiểm định `ket-qua/audit_plan.md` trước hạn 15:00 (gồm 4 giả thuyết có ngưỡng bác bỏ bằng số, bộ chỉ số script và phân bổ ngân sách 40 lượt soi).
 - Tạo và quản lý 2 task CVAT `D25-DANGANHTUYEN-lo1` (Task 41, 220 cuboid) và `D25-DANGANHTUYEN-lo2` (Task 42, 145 cuboid).
 - Đo kiểm định lượng và kiểm tra trên CVAT cho `lo1` (phát hiện `L-XY`, đề xuất phép sửa `--dx -0.35 --dy 0.35`), `lo2` (`L-NONE`), và `lo6` ở vòng 2 (phát hiện `L-Z`, đề xuất phép sửa `--dz -0.45`).
-- Viết phiếu lỗi `ket-qua/tickets/TK-3.md` về lỗi `L-XY` trên `lo1`, tổng hợp chẩn đoán 6 lô vào `ket-qua/diagnosis.json`, chấm QC cho `lo1, lo2` và chốt tag `lock-d25` lúc 17:25.
+- Có phiếu lỗi `ket-qua/tickets/TK-3.md` về `L-XY` trên `lo1` và bản tổng hợp chẩn đoán 6 lô tại `ket-qua/diagnosis.json`. Chẩn đoán đang chờ xác nhận: QC lo1/lo2 chưa có reviewer/kết quả trong CSV; chưa có bằng chứng tag `lock-d25` trong danh sách tag cục bộ đã kiểm tra. Chưa xác nhận đã chấm QC hoặc khóa bài lúc 17:25.
 
 ## 2. Phiếu tự ghi chép & đối chiếu
 - **Lô `lo1`:** Tổng điểm LiDAR trong 219 box tăng từ 30.406 lên 45.760 (+50,5%) khi dịch `dx = -0,35 m, dy = +0,35 m`, khẳng định lỗi `L-XY` trên toàn bộ lô.
