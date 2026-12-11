@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from labkit.qc_contract import FIELDS, LOTS, population, valid_reviews
-from scripts.qc_sample import draw, validate, summary
+from scripts.qc_sample import draw, lot_files, validate, summary
 
 DATA, OUT = ROOT / "data", ROOT / "ket-qua"
 QC, MANIFEST = OUT / "qc.csv", ROOT / "local/p4/qc_sample_manifest.json"
@@ -18,8 +18,8 @@ SEED = "DangAnhTuyen"
 
 
 def final_files():
-    """Use only the six final files explicitly supplied by P2."""
-    return {lot: OUT / f"{lot}_fixed.json" for lot in LOTS}
+    """Read the fixed snapshot where one exists and the original otherwise."""
+    return lot_files(DATA, OUT)
 
 
 def payload_hash(path):
@@ -53,7 +53,8 @@ def finalized():
                    or not isinstance(row.get("flag"), bool) or row.get("type") not in
                    {"L-YAW", "L-SIZE", "L-Z", "L-XY", "L-OTHER", "L-NONE"}
                    or not isinstance(row.get("evidence"), dict) for row in doc)
-            or {row["lot"] for row in doc} != set(LOTS) or len({row["lot"] for row in doc}) != len(LOTS)):
+            or {row["lot"] for row in doc} != set(LOTS)
+            or len({(row["lot"], row["type"]) for row in doc}) != len(doc)):
         return False, "batch_report_sau_sua.json sai schema hoặc chưa đủ sáu lot."
     for lot, path in files.items():
         source = json.loads(path.read_text(encoding="utf-8"))
@@ -199,18 +200,17 @@ def update_decision(report, files, batch_report):
             for row in csv.DictReader(handle):
                 if row.get("lot") in fix_counts and row.get("rechecked", "").strip().lower() in {"y", "yes", "true", "1"}:
                     fix_counts[row["lot"]] += 1
-    batch_by_lot = {row["lot"]: row for row in batch_report}
+    batch_by_lot = {lot: [row for row in batch_report if row["lot"] == lot] for lot in LOTS}
     rows = ["Evidence from opened audit rows, rechecked fixes, P2's recomputed report, and confirmed QC. Evidence only; verdicts stay human-owned.",
             "| Lot | Opened audit boxes and findings | Fix rows rechecked | P2 batch result | QC reviews and confirmed code/level counts | Final frames SHA-256 |",
             "|---|---|---:|---|---|---|"]
     for lot in LOTS:
         item = report[lot]
         errors = "; ".join(f"{code}: {levels}" for code, levels in sorted(item["by_code_level"].items())) or "none"
-        batch = batch_by_lot[lot]
-        evidence = json.dumps(batch["evidence"], ensure_ascii=False, sort_keys=True)
+        batch = ", ".join(row["type"] for row in batch_by_lot[lot] if row["flag"]) or "L-NONE"
         audit_detail = f"{audit_counts[lot]} opened; {audit_findings[lot] or 'no coded findings'}"
         qc_detail = f"{item['n']} reviews; {errors}"
-        rows.append(f"| {lot} | {audit_detail} | {fix_counts[lot]} | {batch['type']} (flag={batch['flag']}; evidence={evidence}) | {qc_detail} | `{payload_hash(files[lot])}` |")
+        rows.append(f"| {lot} | {audit_detail} | {fix_counts[lot]} | {batch} | {qc_detail} | `{payload_hash(files[lot])}` |")
     _replace_section(OUT / "decision.md", "## QC evidence from audit, P2 report, and confirmed reviews", "\n".join(rows))
 
 
